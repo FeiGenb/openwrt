@@ -1,6 +1,14 @@
 include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/image.mk
 
+# [意图] OpenWrt 主分支的 include/image-commands.mk 没有 Build/gzip，但 XG2010G 的镜像定义使用
+# `kernel-bin | gzip`；仅在 airoha target 内补回，避免修改顶层文件。
+# [Intent] Top-level image-commands.mk has no Build/gzip, while XG2010G images use it.
+define Build/gzip
+	$(STAGING_DIR_HOST)/bin/gzip -f -9n -c $@ $(1) > $@.new
+	@mv $@.new $@
+endef
+
 loadaddr-$(CONFIG_TARGET_airoha_an7581) := 0x80200000
 loadaddr-$(CONFIG_TARGET_airoha_an7583) := 0x80200000
 loadaddr-$(CONFIG_TARGET_airoha_an7589) := 0x80200000
