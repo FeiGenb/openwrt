@@ -1,0 +1,16 @@
+#!/bin/sh
+# [意图] 从 uhttpd 升级时 /etc/config/nginx 可能保留旧的仅 HTTPS 配置；
+# 补回 80 -> HTTPS 跳转，停用 uhttpd 后 http://<router>/ 仍可进入 LuCI。
+# [Intent] Upgrades from uhttpd may preserve an nginx config with HTTPS only;
+# add the port-80 -> HTTPS redirect so LuCI remains reachable without uhttpd.
+
+[ -n "$IPKG_INSTROOT" ] && exit 0
+uci -q get nginx._redirect2ssl >/dev/null 2>&1 && exit 0
+
+uci -q set nginx._redirect2ssl=server || exit 0
+uci -q add_list nginx._redirect2ssl.listen='80'
+uci -q add_list nginx._redirect2ssl.listen='[::]:80'
+uci -q set nginx._redirect2ssl.server_name='_redirect2ssl'
+uci -q set nginx._redirect2ssl.return='302 https://$host$request_uri'
+uci -q commit nginx
+exit 0
