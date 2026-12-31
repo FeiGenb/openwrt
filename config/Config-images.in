@@ -374,4 +374,12 @@ menu "Target Images"
 		  across reboots. When enabled, /var/run will still be linked
 		  to /tmp/run.
 
-endmenu
+	config TARGET_ROOTFS_AUTO_EXPAND
+		bool "Auto-expand root filesystem on first boot"
+		depends on TARGET_x86
+		select PACKAGE_auto-expand-root
+		help
+		  Install the auto-expand-root first-boot script to grow the root
+		  partition and filesystem to fill the whole disk.
+
+	endmenu
